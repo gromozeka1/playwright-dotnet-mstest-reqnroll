@@ -1,0 +1,32 @@
+name: Mirror to Azure Repos
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Mirror repository to Azure Repos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full GitHub history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror branches and tags
+        env:
+          AZURE_REPOS_PAT: ${{ secrets.AZURE_REPOS_PAT }}
+        run: |
+          set -euo pipefail
+
+          git fetch origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+          git remote add azure-backup \
+            "https://${AZURE_REPOS_PAT}@dev.azure.com/nekrashevich/Hardpoint/_git/playwright-dotnet-mstest-reqnroll"
+
+          git push azure-backup --prune \
+            'refs/heads/*:refs/heads/*' \
+            'refs/tags/*:refs/tags/*'
