@@ -27,10 +27,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          git fetch origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+          git fetch origin \
+            '+refs/heads/*:refs/remotes/origin/*' \
+            '+refs/tags/*:refs/tags/*'
           git remote add azure-backup \
             "https://${AZURE_REPOS_PAT}@dev.azure.com/nekrashevich/Hardpoint/_git/playwright-dotnet-mstest-reqnroll"
 
           git push azure-backup --prune \
-            'refs/heads/*:refs/heads/*' \
-            'refs/tags/*:refs/tags/*'
+            '+refs/remotes/origin/*:refs/heads/*' \
+            '+refs/tags/*:refs/tags/*'
